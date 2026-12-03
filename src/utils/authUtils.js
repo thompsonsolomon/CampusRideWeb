@@ -145,3 +145,48 @@ export const onAuthChange = (callback) => {
 export const isAuthenticated = () => {
   return auth.currentUser !== null
 }
+
+
+import { sendPasswordResetEmail } from "firebase/auth";
+
+// Send password reset email
+export const resetPassword = async (email) => {
+  try {
+    await sendPasswordResetEmail(auth, email);
+
+    return {
+      success: true,
+      message: "Password reset link sent successfully.",
+    };
+  } catch (error) {
+    console.error("Password Reset Error:", error);
+
+    let message = "Unable to send password reset email. Please try again.";
+
+    switch (error.code) {
+      case "auth/user-not-found":
+        message = "No account found with this email address.";
+        break;
+
+      case "auth/invalid-email":
+        message = "Please enter a valid email address.";
+        break;
+
+      case "auth/too-many-requests":
+        message = "Too many attempts. Please try again later.";
+        break;
+
+      case "auth/network-request-failed":
+        message = "Network error. Check your internet connection.";
+        break;
+
+      default:
+        message = error.message || message;
+    }
+
+    return {
+      success: false,
+      error: message,
+    };
+  }
+};

@@ -8,6 +8,7 @@ import Chat from "./Pages/Chat";
 import Profile from "./Pages/Profile";
 import { useAuth } from "./contexts/AuthContext";
 import ProtectedRoute from "./Helpers/ProtectedRoute";
+import ForgotPassword from "./components/Auth/ForgotPassword";
 
 function App() {
   // const currentUser = {    name: "John Doe",    email: "test@g,mail.com"};
@@ -55,10 +56,15 @@ function App() {
             <SignIn />
           } />
 
-          <Route path="/auth/signin" element={
+          <Route path="/auth/signup" element={
             <SignUp />
 
           } />
+
+            <Route path="/auth/forgot-password" element={
+            <ForgotPassword />
+          } />
+
           {/* <Route path="*" element={<NotFound />} /> */}
         </Routes>
       </Suspense>
