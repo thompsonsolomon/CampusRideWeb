@@ -33,7 +33,7 @@ function App() {
           } />
 
 
-          <Route path="/chat" element={
+          <Route path="/wallet" element={
             <ProtectedRoute>
               <Chat />
             </ProtectedRoute>

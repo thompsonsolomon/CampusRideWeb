@@ -1,107 +1,104 @@
+
+import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
+import {
+  FaArrowRight,
+  FaMapMarkerAlt,
+  FaFlag,
+  FaCheckCircle,
+} from "react-icons/fa";
+
 import MapImg from "../../../assets/images/smallmap.png";
-import To from "../../../assets/icons/to.png";
-import Point from "../../../assets/icons/point.png";
-function RecentRide() {
- return (
-  <div className='containerFluid'>
-   <div className="flex w-[90%] flex-col justify-start pt-[10px] items-start">
-    <h2 className='text-[18px] text-black font-bold '>Recent Rides</h2>
 
-    <section className="mapContainer  w-full bg-white p-2 rounded-xl flex justify-start items-center">
-     <div className="flex flex-col gap-2 justify-between items-center w-full">
-      <div className="flex gap-2 justify-between items-start w-full">
-       <div className="left flex justify-start items-center gap-4">
-        <img src={MapImg} className='w-[50px] h-[50px] rounded-xl' alt="mapImg" />
-       </div>
-       <div className="right">
-        <div className="flex gap-4 justify-start items-center mb-2">
-         <img src={To} alt="" className="w-4 h-4" />
-         <p className="text-black text-[10px]">1901 Thornridge Cir. Shiloh</p>
-        </div>
-        <div className="flex gap-4 justify-start items-center mb-2">
-         <img src={Point} alt="" className="w-4 h-4" />
-         <p className="text-black text-[10px]">4140 Parker Rd. Allentown</p>
-        </div>
+export default function RecentRide() {
+  const navigate = useNavigate();
 
-       </div>
+  const ride = {
+    pickup: "Main Campus",
+    destination: "University Library",
+    date: "16 July 2023",
+    rider: "Jane Cooper",
+    distance: "5.2 km",
+    paymentStatus: "Paid",
+  };
+
+  return (
+    <section className="w-full px-5 mt-5 pb-3">
+      {/* Heading */}
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-[16px] font-bold text-[#241C26]">
+          Recent Rides
+        </h2>
+
+        <button
+          onClick={() => navigate("/my-rides")}
+          className="text-[11px] font-semibold text-[#4A0E4E]"
+        >
+          See all
+        </button>
       </div>
 
-      <div className="flex flex-col justify-start items-start w-full">
-       <ul className="bg-gray-100 w-full overflow-y-auto hide-scrollbar p-2 rounded-lg h-[18dvh] scroll-smooth">
+      {/* Compact Ride Card */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        className="w-full bg-white rounded-[18px] p-3 shadow-sm border border-gray-100"
+      >
+        <div className="flex items-center gap-3">
+          {/* Map */}
+          <img
+            src={MapImg}
+            alt="Ride route map"
+            className="w-[62px] h-[62px] rounded-[12px] object-cover shrink-0"
+          />
 
-        <li className="text-black text-[10px] mb-2 flex justify-between  border-b-2 border-white">
-         <span>
+          {/* Route */}
+          <div className="flex-1 min-w-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <FaMapMarkerAlt className="text-[#7A3A7D] text-[11px] shrink-0" />
+              <p className="text-[11px] font-semibold text-[#241C26] truncate">
+                {ride.pickup}
+              </p>
+            </div>
 
-          Date & Time:
-         </span>
+            <div className="flex items-center gap-2">
+              <FaFlag className="text-[#7A3A7D] text-[11px] shrink-0" />
+              <p className="text-[11px] font-semibold text-[#241C26] truncate">
+                {ride.destination}
+              </p>
+            </div>
+          </div>
 
+          {/* Payment Status */}
+          <div className="flex items-center gap-1 bg-green-50 px-2 py-1 rounded-full shrink-0">
+            <FaCheckCircle className="text-green-600 text-[9px]" />
+            <span className="text-[9px] font-bold text-green-700">
+              Paid
+            </span>
+          </div>
+        </div>
 
-         <span className="font-bold">
+        {/* Bottom Information */}
+        <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-gray-100">
+          <div>
+            <p className="text-[10px] text-gray-400">
+              {ride.date}
+            </p>
+            <p className="text-[10px] font-semibold text-[#241C26] mt-0.5">
+              {ride.distance} · {ride.rider}
+            </p>
+          </div>
 
-          16 July 2023, 10:30 PM
-
-         </span>
-         
-
-        </li>
-
-          <li className="text-black text-[14px] mb-2 flex justify-between  border-b-2 border-white">
-         <span>
-
-          Rider:
-         </span>
-
-
-         <span className="font-bold">
-
-          Jane Cooper
-
-         </span>
-
-        </li>
-        
-        <li className="text-black text-[10px] mb-2 flex justify-between border-b-2 border-white">
-         <span>
-
-          Distance:
-         </span>
-
-
-         <span className="font-bold">
-
-          5.2 km
-
-         </span>
-
-        </li>
-
-
-
-
-
-
-      
-        <li className="text-black text-[10px] mb-2 flex justify-between border-b-2 border-white">
-         <span>
-
-          Payment Status:
-         </span>
-
-
-         <span className="font-bold text-green-500">
-
-          Paid
-
-         </span>
-
-        </li>
-
-       </ul>
-      </div>
-     </div>
+          <button
+            onClick={() => navigate("/my-rides")}
+            className="flex items-center gap-1.5 text-[10px] font-bold text-[#4A0E4E]"
+          >
+            Details
+            <FaArrowRight className="text-[9px]" />
+          </button>
+        </div>
+      </motion.div>
     </section>
-   </div>
-  </div>
- )
+  );
 }
-export default RecentRide
