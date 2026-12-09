@@ -27,8 +27,8 @@ export default function Top() {
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2.5 group">
           <img
-            src="/logoreverse.png"
-            className="w-11 h-11 object-contain rounded-full transition-transform duration-300 group-hover:scale-105"
+            src="/logo.png"
+            className="w-14 h-14 object-contain rounded-full transition-transform duration-300 group-hover:scale-105"
             alt="Campus Ride logo"
           />
 

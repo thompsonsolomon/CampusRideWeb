@@ -43,8 +43,17 @@ export default function SignUp() {
         return;
       }
 
-      navigate("/");
+      // Redirect to email verification
+      navigate("/auth/verify-email", {
+        replace: true,
+        state: {
+          email: result.user?.email || email.trim(),
+          verificationSent: result.verificationSent,
+        },
+      });
+
     } catch (err) {
+      console.error("Signup error:", err);
       setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -53,6 +62,7 @@ export default function SignUp() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
+
       {/* Header */}
       <div className="relative mb-10">
         <img
@@ -93,7 +103,7 @@ export default function SignUp() {
             label="Email"
             name="email"
             type="email"
-            placeholder="you@school.edu"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"

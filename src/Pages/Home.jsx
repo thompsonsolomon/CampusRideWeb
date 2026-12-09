@@ -6,6 +6,7 @@ import QuickActions from '../components/Screens/Home/QuickActions'
 import PromoBanner from '../components/Screens/Home/PromoBanner'
 import UpcomingRide from '../components/Screens/Home/UpcomingRide'
 import NearbyDrivers from '../components/Screens/Home/NearbyDrivers'
+import CampusMap from '../Map/CampusMap'
 
 // function Home() {
 //   return (
@@ -32,6 +33,17 @@ function Home() {
         <Top />
         <HomeSearch />
         <QuickActions />
+        {/* <div className="p-4">
+          <CampusMap
+            center={{
+              lat: 7.777806366758056,
+              lng: 5.308511272114005,
+            }}
+            zoom={18}
+            height="600px"
+          />
+        </div> */}
+
         <PromoBanner />
         <UpcomingRide />
         <NearbyDrivers />

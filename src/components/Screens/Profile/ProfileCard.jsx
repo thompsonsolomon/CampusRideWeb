@@ -1,115 +1,159 @@
-// import React from 'react'
-// import ProfileImg from "../../../assets/images/profileImg.png"
-// import editButton from "../../../assets/icons/edit.png"
-// function ProfileCard() {
-//   return (
-//     <div className='p-4 m-2 flex justify-center items-center  w-full relative'>
-//      <img src={ProfileImg} className='rounded-full w-[100px] h-[100px] object-fill fill-current' alt="" />
-//      <button onClick={ () => alert("Edit will be available soon ")} className="edit absolute bottom-3 left-[55%]">
-//       <img  src={editButton} alt="" />
-//      </button>
-//     </div>
-//   )
-// }
-
-// export default ProfileCard
-
 
 import { useRef, useState } from "react";
-import { Camera } from "lucide-react";
+import { FaCamera, FaCheckCircle, FaEnvelope, FaSpinner } from "react-icons/fa";
 import { useAuth } from "../../../contexts/AuthContext";
 import { uploadToCloudinary } from "../../../utils/cloudinaryUtils";
-import { updateUserProfile } from "../../../utils/firebaseUtils";
-import ProfileImg from "../../../assets/images/profileImg.png"
 import { doc, serverTimestamp, updateDoc } from "firebase/firestore";
-import { db } from "../../../Helpers/firebase";
 import { updateProfile } from "firebase/auth";
+import { db } from "../../../Helpers/firebase";
+import ProfileImg from "../../../assets/images/profileImg.png";
 
-function ProfileCard() {
- const { user, firebaseUser } = useAuth();
-const fileInputRef = useRef(null);
-const [uploading, setUploading] = useState(false);
+export default function ProfileCard({ onEdit }) {
+  const { user, firebaseUser } = useAuth();
+  const fileInputRef = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
 
-const handleImageClick = () => {
-  fileInputRef.current.click();
-};
+  if (!user) return null;
 
-const handleFileChange = async (e) => {
-  const file = e.target.files[0];
-  if (!file || !user) return;
+  const fullName =
+    [user.firstName, user.lastName].filter(Boolean).join(" ") ||
+    user.userName ||
+    firebaseUser?.displayName ||
+    "Campus Rider";
 
-  try {
-    setUploading(true);
+  const email = user.email || firebaseUser?.email || "";
+  const isVerified =
+    user.verificationStatus === "verified" || user.isStudentVerified === true;
 
-    // 1️⃣ Upload to Cloudinary
-    const uploadResult = await uploadToCloudinary(file);
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    if (!uploadResult.success) {
-      alert("Image upload failed");
+    setError("");
+
+    if (!file.type.startsWith("image/")) {
+      setError("Please select a valid image.");
+      e.target.value = "";
       return;
     }
 
-    const imageUrl = uploadResult.url;
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Please choose an image smaller than 5MB.");
+      e.target.value = "";
+      return;
+    }
 
-    // 2️⃣ Update Firebase Auth profile (so UI updates everywhere)
-    await updateProfile(firebaseUser, {
-      photoURL: imageUrl,
-    });
+    if (!firebaseUser || !user.uid) return;
 
-    // 3️⃣ Update Firestore user document
-    const userRef = doc(db, "users", user.uid);
+    try {
+      setUploading(true);
 
-    await updateDoc(userRef, {
-      photoURL: imageUrl,
-      updatedAt: serverTimestamp(),
-    });
+      const result = await uploadToCloudinary(file);
 
-  } catch (error) {
-    console.error(error);
-    alert("Image upload failed. Please try again.");
-  } finally {
-    setUploading(false);
-  }
-};
+      if (!result.success || !result.url) {
+        throw new Error("Image upload failed.");
+      }
 
-if (!user) return null;
+      await updateProfile(firebaseUser, { photoURL: result.url });
+
+      await updateDoc(doc(db, "users", user.uid), {
+        photoURL: result.url,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't update your profile photo. Please try again.");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   return (
-    <div className="flex justify-center items-center py-8">
-      <div className="relative group">
+    <section className="relative overflow-hidden rounded-[24px] bg-white border border-[#F0E8F3] shadow-[0_5px_24px_rgba(36,28,38,0.04)]">
+      <div className="absolute inset-x-0 top-0 h-[105px] bg-[#4A0E4E]" />
+      <div className="absolute -top-16 -right-8 w-48 h-48 rounded-full border-[22px] border-white/10" />
+      <div className="absolute top-8 right-32 w-16 h-16 rounded-full bg-white/5" />
 
-        {/* Profile Image */}
-        <img
-          src={
-            user.photoURL ||
-            ProfileImg
-          }
-          alt="Profile"
-          className="w-32 h-32 rounded-full object-cover border-4 border-yellow-500 shadow-lg transition-all duration-300 group-hover:opacity-80"
-        />
+      <div className="relative px-5 sm:px-7 pt-8 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+          <div className="relative w-fit shrink-0">
+            <div className="w-[104px] h-[104px] rounded-full bg-white p-[5px] shadow-lg">
+              <img
+                src={user.photoURL || ProfileImg}
+                alt={fullName}
+                className="w-full h-full rounded-full object-cover"
+              />
+            </div>
 
-        {/* Overlay */}
-        <div
-          onClick={handleImageClick}
-          className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition cursor-pointer"
-        >
-          {uploading ? (
-            <span className="text-white text-sm">Uploading...</span>
-          ) : (
-            <Camera className="text-white" size={28} />
-          )}
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              aria-label="Change profile picture"
+              className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#7A3A7D] border-[3px] border-white text-white flex items-center justify-center shadow-md disabled:opacity-60"
+            >
+              {uploading ? (
+                <FaSpinner className="animate-spin text-xs" />
+              ) : (
+                <FaCamera className="text-xs" />
+              )}
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="hidden"
+            />
+          </div>
+
+          <div className="flex-1 min-w-0 sm:pb-1">
+            <h2 className="text-[21px] font-extrabold text-[#241C26] truncate">
+              {fullName}
+            </h2>
+
+            <div className="flex items-center gap-2 mt-1.5 text-gray-500">
+              <FaEnvelope className="text-[#7A3A7D] text-[11px] shrink-0" />
+              <p className="text-[11px] truncate">{email}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mt-3">
+              {isVerified ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 text-green-700 px-3 py-1.5 text-[10px] font-bold">
+                  <FaCheckCircle />
+                  Student Verified
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3E9FA] text-[#4A0E4E] px-3 py-1.5 text-[10px] font-bold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#7A3A7D]" />
+                  Verification Pending
+                </span>
+              )}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onEdit}
+            className="sm:mb-1 rounded-full border border-[#EADDEE] px-4 py-2.5 text-[11px] font-bold text-[#4A0E4E] hover:bg-[#F8F4FA] transition"
+          >
+            Edit Profile
+          </button>
         </div>
 
-        {/* Hidden File Input */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          className="hidden"
-          accept="image/*"
-          onChange={handleFileChange}
-        />
+        {uploading && (
+          <p className="text-[11px] text-[#7A3A7D] mt-3">
+            Uploading profile picture...
+          </p>
+        )}
+
+        {error && (
+          <p className="text-[11px] text-red-500 mt-3">{error}</p>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
-
-export default ProfileCard;

@@ -234,3 +234,13 @@ input:-moz-autofill {
 .hide-scrollbar::-webkit-scrollbar {
   display: none;              /* Chrome, Safari */
 }
+
+
+.campus-map-marker {
+  width: 18px;
+  height: 18px;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}

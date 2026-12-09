@@ -4,7 +4,9 @@ import { auth, db } from "../Helpers/firebase"
 import {
   createUserWithEmailAndPassword,
   updateProfile,
+  sendEmailVerification,
 } from "firebase/auth";
+
 
 import {
   doc,
@@ -18,9 +20,113 @@ import {
 } from "firebase/firestore";
 
 
+
+
 /**
  * Production-ready signup function
  */
+
+// export const signUpUser = async ({
+//   email,
+//   password,
+//   userName,
+//   phone = "",
+//   role = "user",
+//   photoURL = "",
+// }) => {
+//   try {
+//     // 1. Check if username already exists
+//     const usernameQuery = query(
+//       collection(db, "users"),
+//       where("userName", "==", userName)
+//     );
+
+//     console.log("STEP 1: Starting signup");
+
+//     const usernameSnapshot = await getDocs(usernameQuery);
+
+//     console.log("STEP 2: Username check passed");
+
+//     const userCredential = await createUserWithEmailAndPassword(
+//       auth,
+//       email,
+//       password
+//     );
+
+//     console.log("STEP 3: Auth account created");
+
+//     const user = userCredential.user;
+
+//     // Keep your updateProfile here
+
+//     // 3. Update Auth display name
+//     await updateProfile(user, {
+//       displayName: userName,
+//       photoURL,
+//     });
+
+//     console.log("STEP 4: Creating Firestore document");
+
+//       // 4. Create Firestore user document
+//     const userRef = doc(db, "users", user.uid);
+
+//     await setDoc(userRef, {
+//       uid: user.uid,
+//       email: user.email,
+//       userName,
+//       phone,
+//       role: "user",
+//       photoURL,
+//       emailVerified: false,
+//       studentVerificationStatus: "not_submitted",
+//       createdAt: serverTimestamp(),
+//       updatedAt: serverTimestamp(),
+//       isActive: true,
+//     });
+
+//     console.log("STEP 5: Firestore document created");
+
+
+
+//     if (!usernameSnapshot.empty) {
+//       return {
+//         success: false,
+//         error: "Username already taken",
+//       };
+//     }
+
+
+  
+//     // 5. Send email verification link
+//     let verificationSent = false;
+
+//     try {
+//       await sendEmailVerification(user);
+//       verificationSent = true;
+//     } catch (emailError) {
+//       console.error("Verification email error:", emailError);
+//     }
+
+//     return {
+//       success: true,
+//       user,
+//       verificationSent,
+//     };
+
+//   } catch (error) {
+//     console.error("Signup error:", error);
+
+//     return {
+//       success: false,
+//       error: error.message,
+//     };
+//   }
+// };
+
+
+// Sign in with email and password
+
+
 export const signUpUser = async ({
   email,
   password,
@@ -30,22 +136,7 @@ export const signUpUser = async ({
   photoURL = "",
 }) => {
   try {
-    // 1️⃣ Check if username already exists
-    const usernameQuery = query(
-      collection(db, "users"),
-      where("userName", "==", userName)
-    );
-
-    const usernameSnapshot = await getDocs(usernameQuery);
-
-    if (!usernameSnapshot.empty) {
-      return {
-        success: false,
-        error: "Username already taken",
-      };
-    }
-
-    // 2️⃣ Create Auth user
+    // 1. Create Firebase Authentication account
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -54,13 +145,13 @@ export const signUpUser = async ({
 
     const user = userCredential.user;
 
-    // 3️⃣ Update Auth display name
+    // 2. Update Firebase profile
     await updateProfile(user, {
       displayName: userName,
       photoURL,
     });
 
-    // 4️⃣ Create Firestore user document
+    // 3. Create Firestore user document
     const userRef = doc(db, "users", user.uid);
 
     await setDoc(userRef, {
@@ -70,16 +161,32 @@ export const signUpUser = async ({
       phone,
       role: "user",
       photoURL,
+      emailVerified: false,
+      studentVerificationStatus: "not_submitted",
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       isActive: true,
     });
 
+    // 4. Send verification email
+    let verificationSent = false;
+
+    try {
+      await sendEmailVerification(user);
+      verificationSent = true;
+    } catch (emailError) {
+      console.error("Verification email error:", emailError);
+    }
+
     return {
       success: true,
       user,
+      verificationSent,
     };
+
   } catch (error) {
+    console.error("Signup error:", error);
+
     return {
       success: false,
       error: error.message,
@@ -87,7 +194,8 @@ export const signUpUser = async ({
   }
 };
 
-// Sign in with email and password
+
+
 export const loginWithEmail = async (email, password) => {
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password)

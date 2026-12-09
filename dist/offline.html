@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4A0E4E" />
+  <title>You're Offline | Campus Ride</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #FDFBFE;
+      font-family: Arial, sans-serif;
+      color: #241C26;
+      text-align: center;
+    }
+
+    main {
+      max-width: 380px;
+    }
+
+    img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: #817581;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 14px 25px;
+      border: 0;
+      border-radius: 30px;
+      background: #4A0E4E;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <img src="/logo.png" alt="Campus Ride" />
+    <h1>You're offline.</h1>
+    <p>
+      It looks like your internet connection is unavailable.
+      Please reconnect to continue enjoying Campus Ride.
+    </p>
+    <button onclick="window.location.reload()">
+      Try Again
+    </button>
+  </main>
+</body>
+</html>
