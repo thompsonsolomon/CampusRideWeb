@@ -1,15 +1,29 @@
-import { createContext, useContext, useState, useEffect } from "react";
+
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+} from "react";
+
 import { onAuthStateChanged } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
+
+import {
+  doc,
+  onSnapshot,
+} from "firebase/firestore";
+
 import { auth, db } from "../Helpers/firebase";
 
 const AuthContext = createContext();
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }
+
   return context;
 };
 
@@ -22,19 +36,25 @@ export const AuthProvider = ({ children }) => {
     let unsubscribeFirestore = null;
 
     const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
+      // Remove the previous Firestore listener
+      if (unsubscribeFirestore) {
+        unsubscribeFirestore();
+        unsubscribeFirestore = null;
+      }
+
       if (!user) {
         setFirebaseUser(null);
         setUserProfile(null);
         setLoading(false);
         return;
       }
-console.log("Auth state changed, user:", user);      
 
+      setLoading(true);
       setFirebaseUser(user);
 
-      // 🔥 Realtime Firestore listener
       const userRef = doc(db, "users", user.uid);
 
+      // Listen to the user's Firestore document in real time
       unsubscribeFirestore = onSnapshot(
         userRef,
         (snapshot) => {
@@ -43,10 +63,12 @@ console.log("Auth state changed, user:", user);
           } else {
             setUserProfile(null);
           }
+
           setLoading(false);
         },
         (error) => {
           console.error("Firestore user fetch error:", error);
+          setUserProfile(null);
           setLoading(false);
         }
       );
@@ -54,56 +76,95 @@ console.log("Auth state changed, user:", user);
 
     return () => {
       unsubscribeAuth();
-      if (unsubscribeFirestore) unsubscribeFirestore();
+
+      if (unsubscribeFirestore) {
+        unsubscribeFirestore();
+      }
     };
   }, []);
 
-  // 🔥 Advanced computed user object
+  // Format the authenticated user
   const getFormattedUser = () => {
     if (!firebaseUser) return null;
 
-    const displayName = firebaseUser.displayName || "";
+    const displayName =
+      userProfile?.fullName ||
+      userProfile?.displayName ||
+      firebaseUser.displayName ||
+      "";
+
     const nameParts = displayName.trim().split(" ");
 
     const firstName = nameParts[0] || "";
+
     const lastName =
       nameParts.length > 1
         ? nameParts.slice(1).join(" ")
         : "";
 
+    const role = userProfile?.role || "user";
+
     return {
-      // 🔐 Auth Info
+      // All Firestore user information
+      ...userProfile,
+
+      // Authentication information
       uid: firebaseUser.uid,
-      email: firebaseUser.email,
+      email: userProfile?.email || firebaseUser.email,
       emailVerified: firebaseUser.emailVerified,
 
-      // 👤 Name Breakdown
+      // Name information
       displayName,
-      firstName,
-      lastName,
+      fullName: displayName,
+      firstName: userProfile?.firstName || firstName,
+      lastName: userProfile?.lastName || lastName,
 
-      // 🗄️ Firestore Profile
-      role: userProfile?.role || "user",
+      // Account information
+      role,
+      accountType: userProfile?.accountType || "student",
+
+      // Driver information
+      driverStatus: userProfile?.driverStatus || "not_applied",
+      driverVerificationStatus:
+        userProfile?.driverVerificationStatus || "not_submitted",
+
+      // Student verification
+      studentVerificationStatus:
+        userProfile?.studentVerificationStatus || "not_submitted",
+
+      // Profile information
       phone: userProfile?.phone || "",
       photoURL:
         userProfile?.photoURL ||
         firebaseUser.photoURL ||
         null,
+
+      // Account metadata
       createdAt: userProfile?.createdAt || null,
       updatedAt: userProfile?.updatedAt || null,
       isActive: userProfile?.isActive ?? true,
 
-      // ⚙️ Metadata
+      // Provider information
       providerId:
         firebaseUser.providerData?.[0]?.providerId || null,
     };
   };
 
+  const formattedUser = getFormattedUser();
+
   const value = {
-    user: getFormattedUser(),
+    user: formattedUser,
     firebaseUser,
+    userProfile,
+
     loading,
+
     isAuthenticated: !!firebaseUser && !!userProfile,
+
+    // Convenient account checks
+    isStudent: formattedUser?.accountType === "student",
+    isDriver: formattedUser?.accountType === "driver",
+    isAdmin: formattedUser?.role === "admin",
   };
 
   return (

@@ -28,6 +28,8 @@ import DriverAssigned from "./Pages/DriverAssigned";
 import RideInProgress from "./Pages/RideInProgress";
 import RideCompleted from "./Pages/RideCompleted";
 import ResponsiveHeader from "./components/common/ResponsiveHeader";
+import AdminVerifyDrivers from "./Pages/AdminVerifyDrivers";
+import DriverHome from "./components/DriverScreens/Home";
 
 function App() {
   return (
@@ -40,6 +42,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <Home />
+              </ProtectedRoute>
+            }
+          />
+
+              <Route
+            path="/driver"
+            element={
+              <ProtectedRoute>
+                <DriverHome />
               </ProtectedRoute>
             }
           />
@@ -181,6 +192,12 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route
+  path="/admin/verify-drivers"
+  element={<AdminVerifyDrivers />}
+/>
+
 
           {/* Authentication */}
           <Route path="/onboarding" element={<Onboarding />} />

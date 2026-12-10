@@ -15,6 +15,7 @@ export default function ProfileCard({ onEdit }) {
   const [error, setError] = useState("");
 
   if (!user) return null;
+  console.log(user)
 
   const fullName =
     [user.firstName, user.lastName].filter(Boolean).join(" ") ||
